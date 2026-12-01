@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Final Project Part 2 | Automatic Chatbot</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#243247;background:#f1f5f9;margin:0}main{max-width:1000px;margin:auto;background:white;padding:32px}header{background:#163650;color:white;padding:32px;border-radius:12px}h2{color:#163650;border-bottom:2px solid #dce6ee;padding-bottom:8px;margin-top:40px}h3{color:#245b79}a{color:#12649a}header a{color:white}pre{background:#172536;color:#f1f5f9;padding:18px;border-radius:8px;overflow:auto;font-size:14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d4dce4;padding:10px;text-align:left}th{background:#e8eff5}.note{background:#eef5fa;border-left:4px solid #245b79;padding:16px}.chat{border:1px solid #cbd5e1;padding:16px;border-radius:10px}#messages{height:220px;overflow:auto;background:#f1f5f9;padding:12px}.msg{padding:8px;margin:8px;border-radius:8px;background:#e2e8f0}.user{background:#245b79;color:white;text-align:right}input[type=text]{padding:10px;width:70%}button{padding:10px;background:#245b79;color:white;border:0;border-radius:5px}label{display:block} @media(max-width:600px){main{padding:15px}header{padding:20px}}#chat-panel[hidden], #chat-launcher[hidden] { display: none !important; }
+#chat-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: min(360px, calc(100vw - 40px));
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px #0003;
+    z-index: 1000;
+    padding: 12px;
+    box-sizing: border-box;
+}
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #163650;
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+#chat-panel #chat-window { height: min(240px, 40vh); }
+#chat-launcher { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+#chat-panel #chat-form { display: flex; gap: 8px; }
+#chat-panel #user-input { flex: 1; min-width: 0; width: auto; }.sequence{padding:18px;background:#eef5fa;border-radius:8px;font-weight:600}#chat-window{overflow:auto;background:#f1f5f9;padding:10px;margin:10px 0}pre{white-space:pre;max-width:100%}button{cursor:pointer}</style></head><body><main><header><p>FINAL PROJECT MODULE • PART 2</p><h1>Enhancing Your Chatbot: Automatic Pop-Up</h1><p>PHP · PostgreSQL · HTML · CSS · JavaScript</p><p>Build upon your existing Part 1 application.</p></header>
+<h2>Module overview and objective</h2><p>The goal of this assignment is to enhance your existing knowledge-based chatbot so that it automatically appears when a visitor has spent more than 10 seconds on a webpage. Rather than requiring visitors to navigate to a separate chatbot page, provide a convenient floating assistant that welcomes them and continues the same question-and-answer sequence developed in Part 1.</p><div class="note"><strong>Important:</strong> This is an enhancement to your existing project, not a new chatbot. Reuse your backend, database, knowledge base and response logic.</div>
+<h2>Learning objectives</h2><ul><li>Explain browser events and JavaScript timers.</li><li>Use the DOM to dynamically show and hide interface elements.</li><li>Create a floating, responsive chatbot widget.</li><li>Integrate an existing PHP and PostgreSQL backend with a new interface.</li><li>Test timed interactions and deploy source code to GitHub.</li></ul>
+<h2>Module navigation</h2><ol><li><a href="#lesson1">Browser events and timers</a></li><li><a href="#lesson2">Building the floating interface</a></li><li><a href="#lesson3">JavaScript behavior</a></li><li><a href="#lesson4">Backend integration</a></li><li><a href="#demo">Interactive demonstration</a></li><li><a href="#resources">Learning resources and videos</a></li><li><a href="#assignment">Assignment and submission</a></li></ol>
+<h2 id="lesson1">Lesson 1: Browser events and timers</h2><p>JavaScript can detect when the document is ready using DOMContentLoaded. The setTimeout() function schedules a callback after a specified number of milliseconds. Ten seconds equals 10,000 milliseconds.</p><pre><code>document.addEventListener(&quot;DOMContentLoaded&quot;, () =&gt; {
+    setTimeout(() =&gt; {
+        console.log(&quot;The visitor has been on the page for 10 seconds.&quot;);
+    }, 10000);
+});</code></pre><p>This measures elapsed time after the document is ready, not whether a human is actively reading the page. No login, tracking service, database query or mouse movement is required. Browser timers may be delayed, especially in background tabs.</p><h3>Application sequence</h3><div class="sequence">Page loads → Chatbot remains hidden → 10-second timer completes → Chatbot opens → Welcome message → Visitor submits question → PHP queries PostgreSQL → Answer appears</div>
+<h2 id="lesson2">Lesson 2: Building the floating interface</h2><p>Replace the original chatbot interface with a floating panel on your webpage. Retain your existing message display and input IDs so that your Part 1 JavaScript can continue to work. Add the following markup inside the body of your page.</p><pre><code>&lt;button id=&quot;chat-launcher&quot; type=&quot;button&quot; hidden
+        aria-controls=&quot;chat-panel&quot; aria-expanded=&quot;false&quot;&gt;Chat with us&lt;/button&gt;
+&lt;section id=&quot;chat-panel&quot; hidden aria-label=&quot;Chat assistant&quot;&gt;
+    &lt;div class=&quot;chat-header&quot;&gt;
+        &lt;strong&gt;Virtual Assistant&lt;/strong&gt;
+        &lt;button id=&quot;chat-close&quot; type=&quot;button&quot; aria-label=&quot;Close chat&quot;&gt;×&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;chat-window&quot; aria-live=&quot;polite&quot;&gt;
+        &lt;div class=&quot;bot-message&quot;&gt;Welcome! How can I help you today?&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;form id=&quot;chat-form&quot;&gt;
+        &lt;input id=&quot;user-input&quot; type=&quot;text&quot; aria-label=&quot;Your question&quot;
+               placeholder=&quot;Ask a question...&quot; maxlength=&quot;255&quot; required&gt;
+        &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/section&gt;
+&lt;script src=&quot;script.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;popup.js&quot; defer&gt;&lt;/script&gt;</code></pre><h3>CSS: Positioning the widget</h3><p>Add these styles at the end of your existing style.css file. The hidden attribute prevents the widget from appearing before the timer finishes.</p><pre><code>#chat-panel[hidden], #chat-launcher[hidden] { display: none !important; }
+#chat-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: min(360px, calc(100vw - 40px));
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px #0003;
+    z-index: 1000;
+    padding: 12px;
+    box-sizing: border-box;
+}
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #163650;
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+#chat-panel #chat-window { height: min(240px, 40vh); }
+#chat-launcher { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+#chat-panel #chat-form { display: flex; gap: 8px; }
+#chat-panel #user-input { flex: 1; min-width: 0; width: auto; }</code></pre><h2 id="lesson3">Lesson 3: Implementing the automatic pop-up</h2><p>Create a new file named popup.js. This script controls the visibility of the widget independently of the existing chatbot response logic.</p><pre><code>document.addEventListener(&quot;DOMContentLoaded&quot;, () =&gt; {
+    const panel = document.getElementById(&quot;chat-panel&quot;);
+    const launcher = document.getElementById(&quot;chat-launcher&quot;);
+    const close = document.getElementById(&quot;chat-close&quot;);
+
+    function openChat() {
+        panel.hidden = false;
+        launcher.hidden = true;
+        launcher.setAttribute(&quot;aria-expanded&quot;, &quot;true&quot;);
+    }
+
+    function closeChat() {
+        panel.hidden = true;
+        launcher.hidden = false;
+        launcher.setAttribute(&quot;aria-expanded&quot;, &quot;false&quot;);
+        launcher.focus();
+    }
+
+    setTimeout(openChat, 10000);
+    launcher.addEventListener(&quot;click&quot;, () =&gt; {
+        openChat();
+        document.getElementById(&quot;user-input&quot;).focus();
+    });
+    close.addEventListener(&quot;click&quot;, closeChat);
+});</code></pre><p>The timer runs once per page load. Closing the widget does not restart the timer or erase the conversation. The visitor can reopen it manually. The automatic opening does not steal keyboard focus.</p><h2 id="lesson4">Lesson 4: Reusing the PHP backend</h2><p>Keep your existing chatbot.php, database.php and schema.sql files. The backend does not need to detect page visitors: JavaScript handles the timer in the browser. When a visitor submits a question, the existing script.js sends the question to PHP using the Fetch API.</p><pre><code>const response = await fetch(&quot;chatbot.php&quot;, {
+    method: &quot;POST&quot;,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({ question: question })
+});
+const data = await response.json();
+addMessage(data.answer, &quot;bot-message&quot;);</code></pre><p>This excerpt belongs inside the existing asynchronous form submission handler from Part 1. Retain its input validation, error handling and textContent-based message rendering. Continue using prepared SQL statements and environment variables for database credentials.</p><h3>Updated project structure</h3><pre><code>chatbot-project/
+├── index.html
+├── style.css
+├── script.js       # Existing question and answer logic
+├── popup.js        # New automatic pop-up behavior
+├── chatbot.php
+├── database.php
+├── schema.sql
+├── .gitignore
+└── README.md</code></pre><h2 id="demo">Interactive demonstration</h2><p>Click Start demonstration to simulate arriving on a webpage. After 10 seconds, a floating chatbot will appear in the lower-right corner. Try “What is PHP?” or “What is SQL?” and an unknown question. Close and reopen the widget to verify that the conversation is preserved.</p><button id="demo-start" type="button">Start 10-second demonstration</button> <span id="demo-status" role="status">Ready</span><div class="note">The demonstration uses local JavaScript answers rather than a live PHP database. Your submitted application should reuse the real Part 1 backend.</div><h2 id="resources">Learning resources and videos</h2><table><tr><th>Topic</th><th>Resource</th></tr><tr><td>JavaScript timers</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout">MDN: setTimeout()</a> · <a href="https://www.youtube.com/results?search_query=JavaScript+setTimeout+tutorial">Find video tutorials</a></td></tr><tr><td>Page readiness</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/DOMContentLoaded_event">MDN: DOMContentLoaded</a></td></tr><tr><td>Floating interfaces</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/position">MDN: CSS positioning</a> · <a href="https://www.youtube.com/results?search_query=HTML+CSS+JavaScript+floating+chat+widget+tutorial">Find video tutorials</a></td></tr><tr><td>Backend requests</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN: Fetch API</a></td></tr><tr><td>PHP review</td><td><a href="https://www.youtube.com/watch?v=OK_JCtrrv-c">PHP full course – freeCodeCamp</a></td></tr></table><h2 id="assignment">Part 2: Final project assignment</h2><h3>1. Backend development</h3><ul><li>Reuse PHP (or your existing backend language) and JavaScript.</li><li>Maintain your existing knowledge base, including at least 10 questions and answers. If using PostgreSQL, retain your schema and database integration.</li><li>Preserve case-insensitive matching, fallback responses and input validation.</li></ul><h3>2. Frontend development</h3><ul><li>Integrate the chatbot into an ordinary webpage.</li><li>Keep the chatbot hidden initially and automatically display it after 10 seconds.</li><li>Display a welcome message and allow visitors to ask multiple questions.</li><li>Provide a close button and a way to reopen the chatbot.</li><li>Maintain the conversation when the widget is closed and reopened.</li></ul><h3>3. Testing</h3><table><tr><th>Scenario</th><th>Expected result</th></tr><tr><td>Page first loads</td><td>Chatbot is hidden.</td></tr><tr><td>10-second delay completes</td><td>Chatbot opens automatically with welcome message.</td></tr><tr><td>Known / unknown question</td><td>Correct answer / fallback response.</td></tr><tr><td>Close and reopen</td><td>Conversation remains intact.</td></tr><tr><td>Wait after closing</td><td>No unwanted automatic reopening.</td></tr><tr><td>Refresh page</td><td>Timer starts again.</td></tr><tr><td>Mobile screen</td><td>Widget fits viewport.</td></tr></table><h3>4. Code deployment and submission</h3><p>Commit and push the updated project to your existing GitHub repository. Update README.md to describe the automatic pop-up feature, the timer and how to run the application.</p><pre><code>git status
+git add index.html style.css script.js popup.js README.md
+git commit -m &quot;Add automatic chatbot popup after 10 seconds&quot;
+git push</code></pre><p>Run these commands from your existing repository after configuring its remote and branch. GitHub stores your source code; GitHub Pages alone cannot execute PHP. Continue running your PHP application locally or on a PHP-compatible host.</p><h3>Submission checklist</h3><label><input type="checkbox"> Updated GitHub repository</label><label><input type="checkbox"> Chatbot hidden on initial page load</label><label><input type="checkbox"> Automatic opening after 10 seconds</label><label><input type="checkbox"> Existing 10 questions and answers work</label><label><input type="checkbox"> Close and reopen controls work</label><label><input type="checkbox"> README updated with Part 2 instructions</label><label><input type="checkbox"> Tested desktop and mobile layouts</label><h3>Suggested evaluation criteria</h3><table><tr><th>Criterion</th><th>Points</th></tr><tr><td>Automatic pop-up and timing</td><td>30</td></tr><tr><td>Existing chatbot functionality</td><td>30</td></tr><tr><td>Interface and usability</td><td>20</td></tr><tr><td>Code quality and GitHub documentation</td><td>20</td></tr><tr><th>Total</th><th>100</th></tr></table><h2>Module summary</h2><p>In Part 1, you built a knowledge-based chatbot. In Part 2, you transformed it into a proactive web assistant by combining browser events, timers and dynamic interface behavior with your existing backend. This pattern is widely used in customer support and interactive websites.</p><button id="chat-launcher" type="button" hidden
+        aria-controls="chat-panel" aria-expanded="false">Chat with us</button>
+<section id="chat-panel" hidden aria-label="Chat assistant">
+    <div class="chat-header">
+        <strong>Virtual Assistant</strong>
+        <button id="chat-close" type="button" aria-label="Close chat">×</button>
+    </div>
+    <div id="chat-window" aria-live="polite">
+        <div class="bot-message">Welcome! How can I help you today?</div>
+    </div>
+    <form id="chat-form">
+        <input id="user-input" type="text" aria-label="Your question"
+               placeholder="Ask a question..." maxlength="255" required>
+        <button type="submit">Send</button>
+    </form>
+</section>
+</main><script>let timer; const panel=document.getElementById('chat-panel'), launcher=document.getElementById('chat-launcher'), status=document.getElementById('demo-status');
+function openChat(){panel.hidden=false;launcher.hidden=true;launcher.setAttribute('aria-expanded','true');status.textContent='Chatbot opened';}
+document.getElementById('demo-start').onclick=()=>{clearTimeout(timer);panel.hidden=true;launcher.hidden=true;status.textContent='Waiting 10 seconds…';timer=setTimeout(openChat,10000);};
+document.getElementById('chat-close').onclick=()=>{panel.hidden=true;launcher.hidden=false;launcher.setAttribute('aria-expanded','false');launcher.focus();};
+launcher.onclick=()=>{openChat();document.getElementById('user-input').focus();};
+const answers={'what is php':'PHP is a server-side scripting language.','what is sql':'SQL is used to query relational databases.'};
+document.getElementById('chat-form').onsubmit=e=>{e.preventDefault();const input=document.getElementById('user-input'),q=input.value.trim();if(!q)return;const win=document.getElementById('chat-window');for(const [t,c] of [[q,'msg user'],[answers[q.toLowerCase().replace(/[?!.]+$/,'')]||"I'm sorry, I don't know the answer to that.",'msg']]){const d=document.createElement('div');d.className=c;d.textContent=t;win.append(d);}input.value='';win.scrollTop=win.scrollHeight;};</script></body></html>
