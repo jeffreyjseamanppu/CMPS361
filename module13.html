@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Final Project | PHP Knowledge-Based Chatbot</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#243247;background:#f1f5f9;margin:0}main{max-width:1000px;margin:auto;background:white;padding:32px}header{background:#163650;color:white;padding:32px;border-radius:12px}h2{color:#163650;border-bottom:2px solid #dce6ee;padding-bottom:8px;margin-top:40px}h3{color:#245b79}a{color:#12649a}header a{color:white}pre{background:#172536;color:#f1f5f9;padding:18px;border-radius:8px;overflow:auto;font-size:14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d4dce4;padding:10px;text-align:left}th{background:#e8eff5}.note{background:#eef5fa;border-left:4px solid #245b79;padding:16px}.chat{border:1px solid #cbd5e1;padding:16px;border-radius:10px}#messages{height:220px;overflow:auto;background:#f1f5f9;padding:12px}.msg{padding:8px;margin:8px;border-radius:8px;background:#e2e8f0}.user{background:#245b79;color:white;text-align:right}input[type=text]{padding:10px;width:70%}button{padding:10px;background:#245b79;color:white;border:0;border-radius:5px}label{display:block} @media(max-width:600px){main{padding:15px}header{padding:20px}}</style></head><body><main><header><p>FINAL PROJECT MODULE • WEB DEVELOPMENT</p><h1>Developing a Knowledge-Based Chatbot Using PHP</h1><p>PHP · PostgreSQL · HTML · CSS · JavaScript</p><p>On-ground presentations: Wednesday, December 2, 2026</p></header><h2>Module overview</h2><p>Apply programming, database integration and web development skills to design an interactive knowledge-based chatbot. Chatbots are used in customer service, education, healthcare, e-commerce and technical support. This project combines frontend and backend technologies to process user input and retrieve predefined answers.</p><h2>Learning objectives</h2><ul><li>Explain rule-based, knowledge-based and AI-powered chatbots.</li><li>Develop server-side applications using PHP and connect to PostgreSQL using PDO.</li><li>Validate input and implement prepared SQL statements.</li><li>Exchange JSON data using the JavaScript Fetch API.</li><li>Design, test, secure, document and demonstrate a full-stack application using GitHub.</li></ul><h2>Module navigation</h2><ol><li><a href="#l1">Introduction to chatbots</a></li><li><a href="#l2">PHP fundamentals</a></li><li><a href="#l3">PHP and PostgreSQL</a></li><li><a href="#l4">Chatbot backend</a></li><li><a href="#l5">Frontend development</a></li><li><a href="#l6">Setup, testing and security</a></li><li><a href="#resources">Videos and learning resources</a></li><li><a href="#l7">Final project assignment and rubric</a></li></ol><h2 id="l1">Lesson 1: Introduction to chatbots</h2><p>A chatbot simulates a conversation between a person and a computer. Rule-based bots follow predefined conditions; knowledge-based bots retrieve stored answers; AI-powered bots generate or interpret responses using AI; hybrid bots combine these approaches. No external AI API is required for this project.</p><div class="note"><strong>Architecture:</strong> User ↔ HTML/CSS/JavaScript frontend ↔ PHP backend (JSON) ↔ PostgreSQL database (SQL).</div><p>JavaScript sends a question to PHP, PHP retrieves a matching answer from PostgreSQL, and JavaScript displays the response.</p><h3>Interactive demonstration</h3><div class="chat"><strong>ProgrammingBot</strong><div id="messages" aria-live="polite"><div class="msg">Welcome! Ask me a programming question.</div></div><form id="demo"><input type="text" id="question" aria-label="Question" placeholder="What is PHP?" required><button>Send</button></form><p>Try: What is PHP? What is PostgreSQL? What is JSON?</p></div><p>This demonstration simulates the backend using browser-side data.</p><h2 id="l2">Lesson 2: PHP programming fundamentals</h2><p>PHP executes on the server. Variables store values, conditional statements make decisions, associative arrays store key-value pairs, and functions organize reusable logic.</p>
+<h3>Variables and output</h3><pre><code>&lt;?php
+$botName = &quot;ProgrammingBot&quot;;
+$topic = &quot;Computer Science&quot;;
+echo &quot;Welcome to &quot; . $botName;
+echo &quot;Ask me questions about &quot; . $topic;
+?&gt;</code></pre>
+<h3>Conditional statements</h3><pre><code>&lt;?php
+$question = &quot;What is PHP?&quot;;
+if (strtolower($question) === &quot;what is php?&quot;) {
+    echo &quot;PHP is a server-side programming language.&quot;;
+} else {
+    echo &quot;I&#x27;m sorry, I don&#x27;t know the answer.&quot;;
+}
+?&gt;</code></pre>
+<h3>Associative arrays and reusable functions</h3><pre><code>&lt;?php
+function normalizeQuestion(string $question): string {
+    return rtrim(strtolower(trim($question)), &quot;?!.&quot;);
+}
+function getResponse(string $question, array $knowledge): string {
+    return $knowledge[normalizeQuestion($question)]
+        ?? &quot;I&#x27;m sorry, I don&#x27;t know the answer.&quot;;
+}
+$knowledge = [
+    &quot;what is php&quot; =&gt; &quot;PHP is a server-side language.&quot;,
+    &quot;what is sql&quot; =&gt; &quot;SQL is a database query language.&quot;,
+    &quot;what is html&quot; =&gt; &quot;HTML structures web pages.&quot;,
+    &quot;what is css&quot; =&gt; &quot;CSS styles web pages.&quot;
+];
+echo getResponse(&quot;WHAT IS PHP?&quot;, $knowledge);
+?&gt;</code></pre>
+<h2 id="l3">Lesson 3: Connecting PHP to PostgreSQL</h2><p>Create a database named <code>chatbot_db</code> in pgAdmin. Open its Query Tool and execute the following SQL. Save it as schema.sql.</p>
+<h3>Database schema and ten sample questions</h3><pre><code>CREATE TABLE chatbot_knowledge (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    question VARCHAR(255) NOT NULL UNIQUE,
+    answer TEXT NOT NULL,
+    category VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO chatbot_knowledge (question, answer) VALUES
+(&#x27;what is php&#x27;, &#x27;PHP is a server-side scripting language.&#x27;),
+(&#x27;what is javascript&#x27;, &#x27;JavaScript creates interactive web applications.&#x27;),
+(&#x27;what is python&#x27;, &#x27;Python is a general-purpose programming language.&#x27;),
+(&#x27;what is html&#x27;, &#x27;HTML defines the structure of a web page.&#x27;),
+(&#x27;what is css&#x27;, &#x27;CSS controls the appearance of web pages.&#x27;),
+(&#x27;what is sql&#x27;, &#x27;SQL is used to query relational databases.&#x27;),
+(&#x27;what is postgresql&#x27;, &#x27;PostgreSQL is an open-source relational database.&#x27;),
+(&#x27;what is an api&#x27;, &#x27;An API allows applications to communicate.&#x27;),
+(&#x27;what is json&#x27;, &#x27;JSON is a lightweight data exchange format.&#x27;),
+(&#x27;what is github&#x27;, &#x27;GitHub is a platform for source code collaboration.&#x27;);</code></pre>
+<h3>database.php</h3><pre><code>&lt;?php
+$host = getenv(&quot;DB_HOST&quot;) ?: &quot;localhost&quot;;
+$port = getenv(&quot;DB_PORT&quot;) ?: &quot;5432&quot;;
+$dbname = getenv(&quot;DB_NAME&quot;) ?: &quot;chatbot_db&quot;;
+$username = getenv(&quot;DB_USER&quot;) ?: &quot;postgres&quot;;
+$password = getenv(&quot;DB_PASSWORD&quot;);
+$dsn = &quot;pgsql:host=$host;port=$port;dbname=$dbname&quot;;
+$pdo = new PDO($dsn, $username, $password, [
+    PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC
+]);</code></pre>
+<p>Enable the pdo_pgsql extension and configure credentials through environment variables. Never commit passwords to GitHub.</p><h2 id="l4">Lesson 4: Developing the chatbot backend</h2><p>The backend receives JSON, validates the question, searches the database with a prepared statement and returns JSON.</p>
+<h3>chatbot.php</h3><pre><code>&lt;?php
+header(&quot;Content-Type: application/json&quot;);
+if ($_SERVER[&quot;REQUEST_METHOD&quot;] !== &quot;POST&quot;) {
+    http_response_code(405);
+    echo json_encode([&quot;answer&quot; =&gt; &quot;Method not allowed.&quot;]);
+    exit;
+}
+$data = json_decode(file_get_contents(&quot;php://input&quot;), true);
+if (!is_array($data) || !is_string($data[&quot;question&quot;] ?? null)) {
+    http_response_code(400);
+    echo json_encode([&quot;answer&quot; =&gt; &quot;Please provide a valid question.&quot;]);
+    exit;
+}
+$question = rtrim(strtolower(trim($data[&quot;question&quot;])), &quot;?!.&quot;);
+if ($question === &quot;&quot; || strlen($question) &gt; 255) {
+    http_response_code(400);
+    echo json_encode([&quot;answer&quot; =&gt; &quot;Enter a question of 1 to 255 characters.&quot;]);
+    exit;
+}
+try {
+    require &quot;database.php&quot;;
+    $stmt = $pdo-&gt;prepare(&quot;SELECT answer FROM chatbot_knowledge
+        WHERE LOWER(question) = :question LIMIT 1&quot;);
+    $stmt-&gt;execute([&quot;question&quot; =&gt; $question]);
+    $result = $stmt-&gt;fetch();
+    echo json_encode([&quot;answer&quot; =&gt; $result[&quot;answer&quot;]
+        ?? &quot;I&#x27;m sorry, I don&#x27;t know the answer to that.&quot;]);
+} catch (PDOException $e) {
+    error_log($e-&gt;getMessage());
+    http_response_code(500);
+    echo json_encode([&quot;answer&quot; =&gt; &quot;The chatbot is temporarily unavailable.&quot;]);
+}</code></pre>
+<h3>Example JSON request and response</h3><pre><code>Request:  {&quot;question&quot;: &quot;What is PostgreSQL?&quot;}
+Response: {&quot;answer&quot;: &quot;PostgreSQL is an open-source relational database.&quot;}</code></pre>
+<p>json_decode converts incoming JSON; strtolower and trim normalize input; prepare and execute safely query the database; fetch retrieves a record; json_encode creates a response; try/catch handles database errors.</p><h2 id="l5">Lesson 5: Frontend development</h2><p>HTML defines the interface, CSS styles it, and JavaScript communicates asynchronously with PHP.</p>
+<h3>index.html</h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Programming Chatbot&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;chat-container&quot;&gt;
+  &lt;h1&gt;Programming Chatbot&lt;/h1&gt;
+  &lt;div id=&quot;chat-window&quot; aria-live=&quot;polite&quot;&gt;
+    &lt;div class=&quot;bot-message&quot;&gt;Welcome! Ask me a programming question.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;form id=&quot;chat-form&quot;&gt;
+    &lt;input id=&quot;user-input&quot; aria-label=&quot;Your question&quot; placeholder=&quot;Enter your question...&quot; maxlength=&quot;255&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/div&gt;
+&lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>style.css</h3><pre><code>* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+.chat-container { max-width: 650px; margin: 40px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px #0002; }
+h1 { text-align: center; color: #1e3a5f; }
+#chat-window { height: 350px; overflow-y: auto; background: #f8fafc; border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+.bot-message, .user-message { padding: 12px; margin-bottom: 10px; border-radius: 10px; max-width: 80%; overflow-wrap: anywhere; }
+.bot-message { background: #e2e8f0; }
+.user-message { background: #2563eb; color: white; margin-left: auto; }
+#chat-form { display: flex; gap: 10px; }
+#user-input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
+button { background: #2563eb; color: white; border: 0; padding: 12px 20px; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }</code></pre>
+<h3>script.js</h3><pre><code>const chatForm = document.getElementById(&quot;chat-form&quot;);
+const userInput = document.getElementById(&quot;user-input&quot;);
+const chatWindow = document.getElementById(&quot;chat-window&quot;);
+const sendButton = chatForm.querySelector(&quot;button&quot;);
+function addMessage(message, className) {
+    const element = document.createElement(&quot;div&quot;);
+    element.className = className;
+    element.textContent = message;
+    chatWindow.appendChild(element);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+chatForm.addEventListener(&quot;submit&quot;, async (event) =&gt; {
+    event.preventDefault();
+    const question = userInput.value.trim();
+    if (!question || sendButton.disabled) return;
+    addMessage(question, &quot;user-message&quot;);
+    userInput.value = &quot;&quot;;
+    sendButton.disabled = true;
+    try {
+        const response = await fetch(&quot;chatbot.php&quot;, {
+            method: &quot;POST&quot;,
+            headers: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+            body: JSON.stringify({question})
+        });
+        const data = await response.json();
+        addMessage(data.answer || &quot;No response received.&quot;, &quot;bot-message&quot;);
+    } catch (error) {
+        addMessage(&quot;Unable to connect to the chatbot.&quot;, &quot;bot-message&quot;);
+        console.error(error);
+    } finally {
+        sendButton.disabled = false;
+        userInput.focus();
+    }
+});</code></pre>
+<h2 id="l6">Lesson 6: Setup, testing and security</h2><p>Install PHP 8+, PostgreSQL, pgAdmin, VS Code and Git. Verify PHP and the PDO PostgreSQL driver using php -v and php -m.</p>
+<h3>Project structure</h3><pre><code>chatbot-project/
+  index.html
+  style.css
+  script.js
+  chatbot.php
+  database.php
+  schema.sql
+  .gitignore
+  README.md</code></pre>
+<h3>macOS / Linux terminal</h3><pre><code>export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=chatbot_db
+export DB_USER=postgres
+export DB_PASSWORD=&quot;your_password&quot;
+php -S localhost:8000</code></pre>
+<h3>Windows PowerShell</h3><pre><code>$env:DB_HOST=&quot;localhost&quot;
+$env:DB_PORT=&quot;5432&quot;
+$env:DB_NAME=&quot;chatbot_db&quot;
+$env:DB_USER=&quot;postgres&quot;
+$env:DB_PASSWORD=&quot;your_password&quot;
+php -S localhost:8000</code></pre>
+<p>Run the server from the project directory and visit <a href="http://localhost:8000">http://localhost:8000</a>. Keep the terminal running. This server is for local development only.</p><h3>Testing</h3><table><tr><th>Test</th><th>Expected result</th></tr>
+<tr><td>What is PHP?</td><td>Correct answer</td></tr>
+<tr><td>WHAT IS PHP?</td><td>Same answer</td></tr>
+<tr><td>what is php</td><td>Same answer</td></tr>
+<tr><td>Surrounding spaces</td><td>Correct answer</td></tr>
+<tr><td>Unknown question</td><td>Fallback</td></tr>
+<tr><td>Empty question</td><td>Prevent submission</td></tr>
+<tr><td>Multiple questions</td><td>Conversation remains visible</td></tr>
+<tr><td>Database unavailable</td><td>Friendly error</td></tr>
+<tr><td>HTML input</td><td>Displayed as text</td></tr>
+<tr><td>SQL injection input</td><td>No unauthorized database operation</td></tr>
+</table><h3>Security</h3><p>Use prepared statements rather than concatenating user input into SQL. Use textContent instead of innerHTML to prevent executable markup. Keep credentials outside GitHub.</p>
+<h3>.gitignore</h3><pre><code>.env
+.env.local
+config.local.php
+.DS_Store</code></pre>
+<h2 id="resources">Instructional videos and learning resources</h2><p><a href="https://www.youtube.com/watch?v=OK_JCtrrv-c">Video 1: PHP Programming Language — Full Course</a> (freeCodeCamp). Review variables, user input, GET/POST, arrays and functions.</p><p><a href="https://www.youtube.com/watch?v=qw--VYLpxG4">Video 2: PostgreSQL — Full Course for Beginners</a> (freeCodeCamp). Review database creation, tables, INSERT, SELECT and WHERE.</p><p><a href="https://www.mindluster.com/certificate/3521/PHP-PDO-video">Video series 3: PHP PDO and Prepared Statements</a>. Review database connectivity and parameter binding.</p><ul>
+<li><a href="https://www.php.net/manual/en/">PHP Manual</a></li>
+<li><a href="https://www.w3schools.com/php/">W3Schools PHP</a></li>
+<li><a href="https://www.php.net/manual/en/book.pdo.php">PDO</a></li>
+<li><a href="https://www.php.net/manual/en/ref.pdo-pgsql.php">PDO PostgreSQL</a></li>
+<li><a href="https://www.postgresql.org/docs/current/">PostgreSQL</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN Fetch API</a></li>
+<li><a href="https://www.php.net/manual/en/book.json.php">PHP JSON</a></li>
+<li><a href="https://docs.github.com/">GitHub Docs</a></li>
+</ul><h2 id="l7">Lesson 7: Final project assignment</h2><div class="note"><strong>Group project:</strong> Design and implement a knowledge-based chatbot. On-ground students present in class on December 2, 2026. Submit source code and documentation through GitHub and a recorded demonstration.</div><h3>1. Topic selection</h3><p>Choose a topic and support at least 10 unique questions and responses. Examples: Pittsburgh sports history, university FAQs, programming, movie trivia, cybersecurity, travel, restaurants, gaming, history or technology.</p><h3>2. Backend development</h3><p>Use PHP or another approved language. PostgreSQL is recommended; a hardcoded knowledge base is also permitted. Validate input, match questions case-insensitively, retrieve answers, provide a fallback and handle errors.</p><h3>3. Frontend development</h3><p>Create a user-friendly interface with a title, welcome message, text input, Send button, conversation window, distinct user and bot messages and support for multiple questions.</p><h3>4. Features</h3><table><tr><th>Mandatory</th><th>Optional enhancements</th></tr><tr><td>Welcome message; 10 questions; case-insensitive matching; fallback; interactive interface; input validation; error handling; documentation; demonstration.</td><td>Suggested questions; typing indicator; dark mode; conversation history; keyword matching; avatar; admin dashboard; voice input; categories.</td></tr></table><h3>5. GitHub documentation</h3>
+<h3>README.md template</h3><pre><code># Chatbot Project Name
+## Project Description
+Describe the purpose, topic and audience.
+## Group Members
+List student names.
+## Technology Stack
+List languages, database and tools.
+## Application Features
+Describe the chatbot features.
+## Installation Instructions
+Explain cloning, database setup, environment variables and running the server.
+## Predefined Questions and Answers
+Include all ten or more questions and answers.
+## Application Screenshots
+Include screenshots of the application.
+## Challenges and Solutions
+Describe challenges and how they were resolved.
+## Individual Contributions
+Explain each group member&#x27;s contributions.
+## Video Demonstration
+Provide an accessible video link.
+## Future Enhancements
+Describe potential improvements.</code></pre>
+<h3>6. Presentation and demonstration</h3><p>Submit a screen-share video using YouTube, Vimeo or another accessible platform. Groups may record together or separately. Suggested duration: 5–10 minutes. On-ground students present December 2 in class.</p><table><tr><th>Section</th><th>Suggested duration</th></tr>
+<tr><td>Introduction and purpose</td><td>1 minute</td></tr>
+<tr><td>Technology and architecture</td><td>1 minute</td></tr>
+<tr><td>Database and backend walkthrough</td><td>2 minutes</td></tr>
+<tr><td>Live demonstration</td><td>3 minutes</td></tr>
+<tr><td>Challenges and lessons</td><td>1 minute</td></tr>
+<tr><td>Conclusion</td><td>1 minute</td></tr>
+</table><p>Show successful and unknown questions, the database, backend and frontend source code, and GitHub repository.</p><h3>7. Deliverables and submission checklist</h3>
+<label><input type="checkbox"> Frontend source code</label>
+<label><input type="checkbox"> Backend source code</label>
+<label><input type="checkbox"> Database schema and sample data (if applicable)</label>
+<label><input type="checkbox"> At least 10 questions and answers</label>
+<label><input type="checkbox"> Welcome and fallback messages</label>
+<label><input type="checkbox"> Case-insensitive matching</label>
+<label><input type="checkbox"> Testing completed</label>
+<label><input type="checkbox"> GitHub repository</label>
+<label><input type="checkbox"> README documentation</label>
+<label><input type="checkbox"> Application screenshots</label>
+<label><input type="checkbox"> Group contributions</label>
+<label><input type="checkbox"> Recorded video presentation</label>
+<label><input type="checkbox"> Verified GitHub and video links</label>
+<h2>Final project grading rubric</h2><p>Proposed 100-point grading distribution.</p><table><tr><th>Criteria</th><th>Expectations</th><th>Points</th></tr>
+<tr><td>Functionality</td><td>Working chatbot, ten questions, correct answers and fallback</td><td>30</td></tr>
+<tr><td>User interface</td><td>Professional, usable and accessible</td><td>20</td></tr>
+<tr><td>Code quality</td><td>Organized, readable, commented and secure</td><td>20</td></tr>
+<tr><td>Creativity</td><td>Original topic and thoughtful enhancements</td><td>10</td></tr>
+<tr><td>Documentation</td><td>Complete README and setup instructions</td><td>10</td></tr>
+<tr><td>Presentation</td><td>Clear explanation and successful demonstration</td><td>10</td></tr>
+<tr><th colspan="2">Total</th><th>100</th></tr></table><h2>Module discussion</h2><p><strong>How could you enhance your knowledge-based chatbot to behave more like an intelligent conversational assistant without using an external AI service?</strong></p><p>Explain the limitations of predefined questions, describe at least two improvements, and discuss advantages and disadvantages of traditional and AI-powered chatbots. Consider keyword matching, context, conversation history, database design and text similarity.</p><h2>Module summary</h2><p>This project demonstrates how frontend, backend, database and security concepts work together. Be creative and take pride in your application. Your completed project can serve as a portfolio piece for future employers.</p>
+<script>const knowledge={"what is php": "PHP is a server-side scripting language.", "what is javascript": "JavaScript creates interactive web applications.", "what is python": "Python is a general-purpose programming language.", "what is html": "HTML defines the structure of a web page.", "what is css": "CSS controls the appearance of web pages.", "what is sql": "SQL is used to query relational databases.", "what is postgresql": "PostgreSQL is an open-source relational database.", "what is an api": "An API allows applications to communicate.", "what is json": "JSON is a lightweight data exchange format.", "what is github": "GitHub is a platform for source code collaboration."};document.getElementById('demo').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('question'),q=input.value.trim(),m=document.getElementById('messages');if(!q)return;for(const [text,cls] of [[q,'msg user'],[knowledge[q.toLowerCase().replace(/[?!.]+$/,'')]||"I'm sorry, I don't know the answer to that.",'msg']]){const d=document.createElement('div');d.className=cls;d.textContent=text;m.appendChild(d)}input.value='';m.scrollTop=m.scrollHeight;});</script></main></body></html>
